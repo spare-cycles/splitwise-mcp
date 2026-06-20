@@ -1,6 +1,6 @@
 [project]
 name = "splitwise-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "An MCP server exposing the full Splitwise API v3.0 as tools."
 readme = "README.md"
 requires-python = ">=3.10"

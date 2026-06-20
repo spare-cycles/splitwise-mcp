@@ -29,7 +29,13 @@ from .tools import register_all
 # Load .env for local development (no-op if absent). Never overrides real env vars.
 load_dotenv()
 
-mcp = FastMCP("splitwise")
+# Host/port must be passed to the constructor — this FastMCP version does NOT read the
+# FASTMCP_HOST / FASTMCP_PORT env vars on its own. Defaults match FastMCP's (stdio ignores them).
+mcp = FastMCP(
+    "splitwise",
+    host=os.environ.get("FASTMCP_HOST", "127.0.0.1"),
+    port=int(os.environ.get("FASTMCP_PORT", "8000")),
+)
 client = SplitwiseClient()  # no key read here — validated lazily on first request
 register_all(mcp, client)  # registers all 27 tools; requires no API key
 
