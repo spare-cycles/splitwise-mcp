@@ -5,11 +5,18 @@ Run over stdio (the default transport) for Claude Desktop / Claude Code:
     splitwise-mcp            # via the installed console script
     uv run splitwise-mcp     # from a checkout
 
+Or self-host over HTTP (e.g. behind a reverse proxy / Cloudflare Access) by setting
+``SPLITWISE_MCP_TRANSPORT=streamable-http`` (or ``sse``); bind with the standard
+``FASTMCP_HOST`` / ``FASTMCP_PORT`` env vars. In HTTP mode the key is supplied to the
+server's own environment rather than by the MCP client.
+
 The Splitwise API key is read lazily on the first API call, so the server starts and all
 tools register even when ``SPLITWISE_API_KEY`` is unset.
 """
 
 from __future__ import annotations
+
+import os
 
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
@@ -26,8 +33,22 @@ register_all(mcp, client)  # registers all 27 tools; requires no API key
 
 
 def main() -> None:
-    """Console-script entry point: serve over stdio."""
-    mcp.run()
+    """Console-script entry point.
+
+    Serves over stdio by default. Set ``SPLITWISE_MCP_TRANSPORT`` to ``streamable-http``
+    or ``sse`` to self-host over HTTP behind a reverse proxy (bind via ``FASTMCP_HOST`` /
+    ``FASTMCP_PORT``).
+    """
+    transport = os.environ.get("SPLITWISE_MCP_TRANSPORT")
+    if transport:
+        valid = {"stdio", "sse", "streamable-http"}
+        if transport not in valid:
+            raise SystemExit(
+                f"SPLITWISE_MCP_TRANSPORT must be one of {sorted(valid)}, got {transport!r}"
+            )
+        mcp.run(transport=transport)  # type: ignore[arg-type]
+    else:
+        mcp.run()
 
 
 if __name__ == "__main__":

@@ -79,6 +79,19 @@ installed `splitwise-mcp` script):
 }
 ```
 
+### Self-host over HTTP
+
+To run it as a remote server (e.g. on a NAS behind a reverse proxy / Cloudflare Access),
+serve over HTTP instead of stdio:
+
+```bash
+SPLITWISE_MCP_TRANSPORT=streamable-http FASTMCP_HOST=0.0.0.0 FASTMCP_PORT=8000 \
+  SPLITWISE_API_KEY=... uv run splitwise-mcp
+```
+
+FastMCP serves at `/mcp`. In this mode the key is supplied to the **server's** environment
+(not by the MCP client), and clients connect with `{"type": "http", "url": ".../mcp"}`.
+
 ## Secrets (SOPS)
 
 The API key is stored encrypted with [SOPS](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age):
