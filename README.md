@@ -79,6 +79,31 @@ installed `splitwise-mcp` script):
 }
 ```
 
+## Secrets (SOPS)
+
+The API key is stored encrypted with [SOPS](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age):
+
+- **`.env`** — your plaintext working copy. Gitignored, never committed; `python-dotenv` loads it at runtime.
+- **`.env.enc`** — the encrypted, committable version (only the *values* are encrypted). Decryptable only with your age private key.
+- **`.sops.yaml`** — declares which age recipient dotenv files are encrypted to.
+
+```bash
+# Edit secrets (decrypts into $EDITOR, re-encrypts on save)
+sops .env.enc
+
+# Re-encrypt after editing the plaintext .env
+sops --encrypt --input-type dotenv --output-type dotenv .env > .env.enc
+
+# Regenerate the plaintext .env on a new machine (needs your age key)
+sops --decrypt --input-type dotenv --output-type dotenv .env.enc > .env
+
+# Or run with no plaintext .env on disk at all:
+sops exec-env .env.enc 'uv run splitwise-mcp'
+```
+
+Your age **private** key lives at `~/Library/Application Support/sops/age/keys.txt` (SOPS
+finds it automatically on macOS). Back it up — without it, `.env.enc` cannot be decrypted.
+
 ## Tools
 
 | Group | Tools |

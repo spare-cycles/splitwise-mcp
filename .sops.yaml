@@ -1,0 +1,7 @@
+# SOPS configuration.
+# Encrypts dotenv secret files to the local age key (public recipient below).
+# The matching age PRIVATE key must be available to decrypt — sops finds it at
+# ~/Library/Application Support/sops/age/keys.txt (or $SOPS_AGE_KEY_FILE) on macOS.
+creation_rules:
+  - path_regex: (^|/)\.env(\.enc)?$
+    age: age1a83ee8atea5gq7mu7mjvjazwnyuy26aejtcfm37ffayepkzjkamstur93z
