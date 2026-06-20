@@ -8,7 +8,7 @@ dist/
 
 # Virtualenv / uv
 .venv/
-uv.lock
+# uv.lock IS committed (needed for reproducible installs + `uv sync --frozen` in the Docker build)
 
 # Env / secrets
 .env

@@ -20,6 +20,8 @@ import os
 
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
 
 from .client import SplitwiseClient
 from .tools import register_all
@@ -30,6 +32,12 @@ load_dotenv()
 mcp = FastMCP("splitwise")
 client = SplitwiseClient()  # no key read here — validated lazily on first request
 register_all(mcp, client)  # registers all 27 tools; requires no API key
+
+
+@mcp.custom_route("/healthz", methods=["GET"])
+async def healthz(_request: Request) -> PlainTextResponse:
+    """Liveness probe for HTTP/self-hosted mode — plain GET 200 (only mounted in HTTP transports)."""
+    return PlainTextResponse("ok")
 
 
 def main() -> None:
