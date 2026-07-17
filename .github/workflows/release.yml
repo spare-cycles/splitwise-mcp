@@ -1,6 +1,6 @@
 name: release
 
-# Build and push the pinned image to ghcr.io/<owner>/splitwise-mcp on a version tag.
+# Build and push the pinned image to git.loup-peluso.com/<owner>/splitwise-mcp on a version tag.
 # docker/metadata-action only emits tags for semver matches, so tag releases like v0.1.0.
 on:
   push:
@@ -15,18 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Log in to GHCR
+      - name: Log in to Forgejo registry
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          registry: git.loup-peluso.com
+          username: loup
+          password: ${{ secrets.REGISTRY_TOKEN }}
 
       - name: Docker metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/splitwise-mcp
+          images: git.loup-peluso.com/${{ github.repository_owner }}/splitwise-mcp
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
