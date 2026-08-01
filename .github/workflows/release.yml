@@ -18,15 +18,15 @@ jobs:
       - name: Log in to Forgejo registry
         uses: docker/login-action@v3
         with:
-          registry: git.loup-peluso.com
-          username: loup
-          password: ${{ secrets.REGISTRY_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Docker metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: git.loup-peluso.com/${{ github.repository_owner }}/splitwise-mcp
+          images: ghcr.io/${{ github.repository_owner }}/splitwise-mcp
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
