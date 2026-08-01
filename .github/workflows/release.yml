@@ -15,7 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Log in to Forgejo registry
+      # The step name said "Forgejo registry" until 2026-08-01 — a leftover from the
+      # repatriation, which repointed `registry:` at ghcr.io but not the label above it.
+      - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
