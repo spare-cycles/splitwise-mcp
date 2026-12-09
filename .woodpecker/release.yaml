@@ -1,0 +1,41 @@
+# Builds and pushes ghcr.io/spare-cycles/splitwise-mcp on a version tag, tagged `X.Y.Z` and `X.Y`. Replaces
+# .github/workflows/release.yml (the owner in its image name is spare-cycles). A tag that is not vX.Y.Z fails here,
+# where docker/metadata-action would have built an image with an empty tag list.
+when:
+  - event: tag
+    ref: refs/tags/v[0-9]*
+  - event: pull_request
+
+steps:
+  - name: build image
+    image: gcr.io/kaniko-project/executor:v1.23.2-debug
+    commands:
+      - |-
+        set -eu
+        /kaniko/executor \
+          --context="dir://$CI_WORKSPACE" \
+          --dockerfile="$CI_WORKSPACE/Dockerfile" \
+          --no-push \
+          --destination="ghcr.io/spare-cycles/splitwise-mcp:build" \
+          --tar-path="$CI_WORKSPACE/image.tar"
+        echo "image.tar $(stat -c %s "$CI_WORKSPACE/image.tar") bytes"
+
+  - name: push image
+    image: quay.io/skopeo/stable:v1.18.0
+    depends_on: [build image]
+    when:
+      - event: tag
+    environment:
+      GHCR_TOKEN:
+        from_secret: ghcr_token
+    commands:
+      - |-
+        set -eu
+        version="${CI_COMMIT_TAG#v}"
+        case "$version" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "FATAL: ${CI_COMMIT_TAG} is not a vX.Y.Z tag" >&2; exit 1 ;; esac
+        tags="$version $(printf '%s' "$version" | cut -d. -f1,2)"
+        for tag in $tags; do
+          skopeo copy --dest-creds "Ephasme:$GHCR_TOKEN" \
+            "docker-archive:$CI_WORKSPACE/image.tar" "docker://ghcr.io/spare-cycles/splitwise-mcp:$tag"
+        done
+        echo "pushed ghcr.io/spare-cycles/splitwise-mcp: $tags"

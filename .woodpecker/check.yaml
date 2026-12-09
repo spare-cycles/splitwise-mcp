@@ -1,0 +1,23 @@
+# The test suite on every pull request and on each push to main. Replaces the `test` job of
+# .github/workflows/ci.yml. uv comes from its own image.
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+  - event: manual
+
+variables:
+  - &uv_image "ghcr.io/astral-sh/uv:python3.12-bookworm-slim"
+
+steps:
+  - name: sync
+    image: *uv_image
+    commands:
+      - uv sync --frozen --extra dev
+
+  - name: pytest
+    image: *uv_image
+    when:
+      - status: [success, failure]
+    commands:
+      - uv run pytest -q
